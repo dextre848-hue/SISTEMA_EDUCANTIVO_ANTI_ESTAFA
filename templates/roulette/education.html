@@ -1,0 +1,104 @@
+{% extends 'roulette/base.html' %}
+{% load static %}
+
+{% block title %}Dossier Académico | Simulación de Ciberestafas y Dark Patterns{% endblock %}
+
+{% block content %}
+<article class="academic-dossier">
+  
+  <header class="dossier-hero">
+    <span class="academic-badge" style="margin-bottom: 12px; display: inline-block;">Marco Teórico &amp; Investigación</span>
+    <h1>Anatomía de las Estafas Digitales: La Ilusión del Azar</h1>
+    <p style="color: var(--text-secondary); max-width: 700px; margin: 0 auto;">
+      Proyecto Universitario de Investigación y Demostración Práctica sobre Ingeniería Social, Manipulación Algorítmica y Ciberseguridad.
+    </p>
+  </header>
+
+  <!-- MÓDULO 1: INTRODUCCIÓN Y TAXONOMÍA -->
+  <section class="dossier-card">
+    <h2><span>📌</span> 1. Clasificación Criminológica de la Estafa</h2>
+    <p>
+      El ejemplo implementado en este proyecto corresponde a una evolución moderna de dos de los fraudes más documentados en la historia de la ciberdelincuencia:
+    </p>
+    <ul>
+      <li>
+        <strong>Fraude de Tarifa por Adelantado (Advance-Fee Fraud / Scam 419):</strong> Esquema donde se convence a la víctima de que tiene derecho a una suma sustancial o un bien de alto valor, pero debe abonar previamente una suma pequeña por conceptos de "impuestos", "envío", "tasas bancarias" o "seguros".
+      </li>
+      <li>
+        <strong>Phishing Financiero Dirigido (Credential Harvesting):</strong> La pantalla de cobro de los $4.99 USD funciona como un vector encubierto para obtener el número de tarjeta (PAN), fecha de expiración y código de seguridad (CVV) de la víctima.
+      </li>
+    </ul>
+  </section>
+
+  <!-- MÓDULO 2: SESGOS COGNITIVOS EXPLOTADOS -->
+  <section class="dossier-card">
+    <h2><span>🧠</span> 2. Ingeniería Social: Los 4 Sesgos Cognitivos Explotados</h2>
+    <p>
+      La eficacia de este tipo de estafas no radica en su complejidad tecnológica, sino en su capacidad para anular el pensamiento crítico mediante sesgos cognitivos:
+    </p>
+    <ul>
+      <li>
+        <strong>1. Asimetría de Recompensa (Greed Bias):</strong> Al presentar un iPhone 16 Pro ($1,500 USD), el cerebro humano evalúa la tarifa de $4.99 USD como un costo despreciable, inhibiendo la desconfianza natural.
+      </li>
+      <li>
+        <strong>2. Efecto "Near-Miss" (Casi Ganas):</strong> En la psicología del juego de azar, rozar el premio mayor genera niveles de dopamina casi idénticos a los de una victoria real, incitando a la víctima a realizar un segundo intento donde el atacante finalmente le entrega la victoria manipulada.
+      </li>
+      <li>
+        <strong>3. Aversión a la Pérdida mediante Falsa Urgencia:</strong> El temporizador regresivo activa una respuesta de estrés y apresuramiento ("FOMO" - Fear Of Missing Out), forzando una decisión impulsiva antes de que la víctima contraste fuentes o consulte a otra persona.
+      </li>
+      <li>
+        <strong>4. Validación Social Ficticia (Social Proof Illusion):</strong> Comentarios simulados y alertas de "personas reales de tu ciudad que acaban de ganar" legitiman la estafa al apelar al instinto de rebaño.
+      </li>
+    </ul>
+  </section>
+
+  <!-- MÓDULO 3: ARQUITECTURA TÉCNICA Y MANIPULACIÓN DEL CÓDIGO -->
+  <section class="dossier-card">
+    <h2><span>💻</span> 3. Arquitectura Técnica: Por qué el Navegador no Puede Detectar la Trampa</h2>
+    <p>
+      Uno de los hallazgos cruciales demostrados en este proyecto es la <strong>Asimetría Cliente-Servidor</strong>:
+    </p>
+    <div class="code-box-preview">
+# Fragmento del archivo views.py en Django:
+# El frontend envía un GET/POST a /api/spin/
+# El servidor evalúa la configuración oculta del expositor:
+
+if config.mode == 'forced':
+    # La decisión es 100% determinista, no aleatoria
+    selected_prize = config.forced_prize
+    was_rigged = True
+
+# La rotación visual del Canvas en JavaScript solo recibe el índice final
+# y ejecuta una animación matemática para frenar en ese premio.
+    </div>
+    <p>
+      El usuario inspeccionando la consola de su navegador solo observa una animación fluida con desaceleración física (`requestAnimationFrame` con curva cúbica). No tiene forma matemática de probar si la rotación fue aleatoria o si el índice ya estaba precalculado por el servidor web antes de girar.
+    </p>
+  </section>
+
+  <!-- MÓDULO 4: MARCO LEGAL Y CIBERDELINCUENCIA -->
+  <section class="dossier-card">
+    <h2><span>⚖️</span> 4. Marco Jurídico y Legislación Aplicable</h2>
+    <p>
+      A nivel internacional y en los códigos penales modernos, estas conductas configuran múltiples tipos penales:
+    </p>
+    <ul>
+      <li><strong>Convenio de Budapest sobre Ciberdelincuencia (Art. 8):</strong> Fraude informático mediante la manipulación deliberada del funcionamiento de sistemas informáticos o interferencia indebida de datos.</li>
+      <li><strong>Delito de Estafa Agravada:</strong> Concurrencia de engaño bastante, ánimo de lucro, error inducido en la víctima y perjuicio patrimonial.</li>
+      <li><strong>Violación de Leyes de Protección de Datos Personales (GDPR / Leyes locales):</strong> Recolección no consentida de información crediticia con fines delictivos.</li>
+    </ul>
+  </section>
+
+  <!-- MÓDULO 5: PROTOCOLO DE PREVENCIÓN -->
+  <section class="dossier-card" style="border-color: rgba(16, 185, 129, 0.4);">
+    <h2 style="color: var(--accent-emerald);"><span>🛡️</span> 5. Decálogo de Ciberdefensa para Ciudadanos</h2>
+    <ul>
+      <li><strong>Principio de Tarifa Cero:</strong> Ningún sorteo legítimo exige un desembolso previo para la recepción de un premio ganado de manera fortuita.</li>
+      <li><strong>Verificación de Dominio (URL):</strong> Desconfiar de dominios extraños, acortadores de URL o extensiones poco habituales (.xyz, .top, .live).</li>
+      <li><strong>Protección del Código CVV:</strong> Nunca ingresar el reverso de la tarjeta de crédito en plataformas no verificadas por pasarelas de pago auditadas (Stripe, PayPal, etc.).</li>
+      <li><strong>Herramientas de Detección:</strong> Empleo de analizadores de reputación de dominios como VirusTotal, Google Safe Browsing o navegadores con filtros antiphishing nativos.</li>
+    </ul>
+  </section>
+
+</article>
+{% endblock %}

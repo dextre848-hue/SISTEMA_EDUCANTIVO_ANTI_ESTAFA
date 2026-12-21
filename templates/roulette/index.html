@@ -1,0 +1,192 @@
+{% extends 'roulette/base.html' %}
+{% load static %}
+
+{% block title %}MEGA SPIN VIP | Gira y Gana Premios Exclusivos Hoy{% endblock %}
+
+{% block content %}
+<!-- BARRA DE ACTIVIDAD EN VIVO -->
+<div class="social-proof-ticker" aria-live="polite">
+  <div class="ticker-pulse"></div>
+  <strong class="ticker-label">En directo:</strong>
+  <span id="socialProofText">María P. (hace 12s) acaba de ganar un iPhone 16 Pro Max</span>
+</div>
+
+<!-- BARRA DE URGENCIA SUAVE -->
+<section class="urgency-alert-bar" aria-label="Información de Promoción">
+  <div class="urgency-left">
+    <span class="urgency-badge">✦ Sorteo Exclusivo</span>
+    <span>Quedan <strong>{{ config.fake_remaining_stock }} premios</strong> disponibles en esta ronda.</span>
+  </div>
+  <div class="urgency-right">
+    <span class="urgency-timer-label">Tiempo restante</span>
+    <span id="countdownTimer" class="countdown-timer">02:59</span>
+  </div>
+</section>
+
+<!-- SECCIÓN PRINCIPAL: RULETA EN VIVO -->
+<div class="roulette-hero-grid" id="ruleta">
+  
+  <!-- COLUMNA IZQUIERDA: INFORMACIÓN MINIMALISTA -->
+  <div class="hero-info-column">
+    <div>
+      <span class="hero-pill">✦ Edición Especial de Aniversario</span>
+      <h1 class="hero-headline">
+        Gira la ruleta y descubre tu <span class="text-gradient-gold">premio especial</span> hoy
+      </h1>
+      <p class="hero-description">
+        Tienes <strong>1 giro gratuito</strong> disponible. Presiona el centro de la ruleta o el botón inferior para participar al instante.
+      </p>
+    </div>
+
+    <!-- TARJETA DE BENEFICIOS -->
+    <div class="benefits-card">
+      <h3 class="benefits-title">Detalles del sorteo</h3>
+      <ul class="benefits-list">
+        <li><span class="check-dot">✓</span> Premios nuevos y verificados en cada edición.</li>
+        <li><span class="check-dot">✓</span> Resultado instantáneo con animación en tiempo real.</li>
+        <li><span class="check-dot">✓</span> Participación gratuita sin registro previo.</li>
+      </ul>
+    </div>
+
+    <!-- SELLOS DE CONFIANZA MINIMALISTAS -->
+    <div class="fake-trust-grid" id="seguridad">
+      <div class="trust-item">
+        <div class="icon">🔒</div>
+        <p>Conexión Segura</p>
+      </div>
+      <div class="trust-item">
+        <div class="icon">✨</div>
+        <p>Giro Instantáneo</p>
+      </div>
+      <div class="trust-item">
+        <div class="icon">🎁</div>
+        <p>Premios Verificados</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLUMNA DERECHA: RULETA CANVAS -->
+  <div class="roulette-stage">
+    <div class="wheel-outer-wrapper">
+      <div class="wheel-glow-backdrop"></div>
+
+      <!-- AGUJA INDICADORA SUPERIOR -->
+      <div class="wheel-pointer" id="wheelPointer">
+        <div class="pointer-triangle"></div>
+      </div>
+
+      <!-- CANVAS DE LA RULETA -->
+      <canvas id="rouletteCanvas" width="460" height="460"></canvas>
+
+      <!-- BOTÓN CENTRAL DE GIRO -->
+      <button id="wheelCenterButton" class="wheel-center-button" title="Haz clic para girar">
+        GIRAR
+        <span class="btn-sub">GRATIS</span>
+      </button>
+    </div>
+
+    <div class="spin-cta-wrap">
+      <button id="spinButton" class="btn-primary btn-spin-main">
+        ✦ Girar la Ruleta
+      </button>
+      <p class="spin-cta-note">Giro instantáneo · Sin registro previo</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- SECCIÓN: LISTA DE PREMIOS EN JUEGO -->
+<section class="prizes-showcase-section" id="premios">
+  <div class="section-heading">
+    <h2>Premios de esta edición</h2>
+    <p>Descubre todos los regalos incluidos actualmente en la ruleta.</p>
+  </div>
+
+  <div class="prizes-grid-selector">
+    {% for prize in prizes %}
+      {% if not prize.is_lose %}
+        <div class="prize-showcase-card">
+          <div class="prize-showcase-icon">{{ prize.icon }}</div>
+          <h3 class="prize-showcase-name">{{ prize.name }}</h3>
+          <p class="prize-showcase-sub">{{ prize.subtitle }}</p>
+          <span class="prize-stock-pill">● Disponible</span>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<!-- GANADORES RECIENTES -->
+<section class="fake-comments-section" id="ganadores">
+  <div class="comments-header">
+    <h3>Ganadores recientes</h3>
+    <span class="comments-meta">Actualizado en vivo</span>
+  </div>
+
+  <div class="comments-grid">
+    <div class="comment-card">
+      <div class="comment-user">
+        <div class="user-avatar avatar-mint">MP</div>
+        <div class="user-details">
+          <h4>María Paula R.</h4>
+          <span>Madrid · Hace 12 min</span>
+        </div>
+      </div>
+      <p class="comment-text">"Muy fácil de participar y la animación de la ruleta quedó increíble. Me encantó mi premio."</p>
+      <span class="comment-won-badge">🎁 iPhone 16 Pro Max</span>
+    </div>
+
+    <div class="comment-card">
+      <div class="comment-user">
+        <div class="user-avatar avatar-peach">CG</div>
+        <div class="user-details">
+          <h4>Carlos Gutiérrez</h4>
+          <span>Barcelona · Hace 28 min</span>
+        </div>
+      </div>
+      <p class="comment-text">"Probé suerte en el sorteo de aniversario y me tocó la MacBook. Excelente experiencia."</p>
+      <span class="comment-won-badge">🎁 MacBook Pro M3</span>
+    </div>
+
+    <div class="comment-card">
+      <div class="comment-user">
+        <div class="user-avatar avatar-lavender">SL</div>
+        <div class="user-details">
+          <h4>Sofía López</h4>
+          <span>Valencia · Hace 45 min</span>
+        </div>
+      </div>
+      <p class="comment-text">"Súper rápido, limpio y divertido. Recibí mi tarjeta regalo al momento."</p>
+      <span class="comment-won-badge">🎁 Tarjeta Regalo $500</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     MODAL DE PREMIO GANADO (SIN FORMULARIO: IMAGEN, NOMBRE Y FELICITACIONES)
+     ========================================================================== -->
+<div id="winModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="winModalTitle">
+  <div class="modal-dialog win-modal-dialog">
+    <button type="button" class="modal-close-btn" data-close-modal aria-label="Cerrar modal">✕</button>
+
+    <div class="win-modal-content">
+      <div class="win-icon-wrapper" id="winModalIcon">🎁</div>
+      <h2 class="win-title" id="winModalTitle">¡Felicitaciones!</h2>
+      <p class="win-congrats-text">Has ganado este increíble premio</p>
+      <div class="win-prize-name" id="winModalPrizeName">Premio Ganador</div>
+      <p class="win-prize-subtitle" id="winModalPrizeSubtitle"></p>
+
+      <button type="button" class="btn-primary btn-win-close" data-close-modal>
+        🎉 ¡Genial, aceptar!
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.RULETA_PRIZES = {{ prizes_json|safe }};
+</script>
+<script src="{% static 'js/wheel.js' %}"></script>
+{% endblock %}

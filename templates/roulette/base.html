@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MEGA SPIN VIP | Sorteo Oficial de Premios Exclusivos{% endblock %}</title>
+  
+  <!-- Tipografías Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  
+  <!-- Estilos Maestros -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="pastel-theme">
+
+  <!-- BARRA DE NAVEGACIÓN MINIMALISTA -->
+  <header class="site-header">
+    <nav class="app-navbar" aria-label="Navegación Principal">
+      <a href="{% url 'roulette:index' %}" class="logo-brand">
+        <div class="logo-icon">✦</div>
+        <div class="logo-text">
+          <h1>MEGA SPIN</h1>
+          <span>Edición Especial</span>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li>
+          <a href="#ruleta" class="nav-link active">Ruleta</a>
+        </li>
+        <li>
+          <a href="#premios" class="nav-link">Premios</a>
+        </li>
+        <li>
+          <a href="#ganadores" class="nav-link">Ganadores</a>
+        </li>
+        <li>
+          <a href="#seguridad" class="nav-link">Garantía</a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main-container">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <!-- PIE DE PÁGINA MINIMALISTA -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>© 2026 MegaSpin Rewards. Todos los derechos reservados.</p>
+      <div class="footer-links">
+        <span>Políticas de Privacidad</span>
+        <span>Términos y Condiciones</span>
+        <span>Conexión Segura SSL</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST DE NOTIFICACIONES GLOBALES -->
+  <div id="toastAlert" class="toast-alert" role="status" aria-live="polite">
+    <span id="toastText">Notificación</span>
+  </div>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

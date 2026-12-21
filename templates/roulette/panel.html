@@ -1,0 +1,596 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Administración | Gestor de Ruleta y Ganadores</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  
+  <style>
+    /* Estilos específicos para el panel de gestión */
+    .admin-navbar {
+      background: #0f172a;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge-admin {
+      background: rgba(108, 92, 231, 0.2);
+      color: #a78bfa;
+      border: 1px solid rgba(108, 92, 231, 0.4);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .crud-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .crud-table th {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 12px 14px;
+      color: var(--text-muted);
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .crud-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+    }
+    .crud-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .action-btn-sm {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .action-btn-sm:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .action-btn-sm.delete {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--accent-rose);
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+    .action-btn-sm.delete:hover {
+      background: rgba(244, 63, 94, 0.3);
+    }
+    .tab-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+    }
+    .tab-pill {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 8px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .tab-pill.active {
+      background: rgba(108, 92, 231, 0.2);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body style="background: #090d16;">
+
+  <!-- ENCABEZADO DEL PANEL DE GESTIÓN -->
+  <header class="admin-navbar">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <div style="width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #6c5ce7, #4f46e5); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+        ⚙️
+      </div>
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <h1 style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 800; color: #ffffff;">
+            PANEL DE CONTROL &amp; GESTIÓN DE RULETA
+          </h1>
+          <span class="badge-admin">Administrador</span>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-muted);">
+          Configura los premios, manipula los resultados y visualiza los registros de captura.
+        </p>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <a href="{% url 'roulette:index' %}" target="_blank" class="btn-primary" style="font-size: 0.85rem; padding: 8px 16px;">
+        <span>🎰</span> Ver Ruleta (Sitio Público)
+      </a>
+      <button type="button" id="btnResetStats" class="action-btn-sm delete" style="padding: 8px 14px;">
+        <span>🗑️</span> Reiniciar Registros
+      </button>
+      <form method="POST" action="{% url 'roulette:panel_logout' %}" style="display: inline; margin: 0;">
+        {% csrf_token %}
+        <button type="submit" class="action-btn-sm" style="padding: 8px 14px;" title="Bloquear panel">
+          <span>🔒</span> Salir
+        </button>
+      </form>
+    </div>
+  </header>
+
+  <main class="main-container" style="padding-top: 24px;">
+
+    <!-- MENSAJES DJANGO FLASH -->
+    {% if messages %}
+      <div style="margin-bottom: 20px;">
+        {% for message in messages %}
+          <div style="padding: 12px 18px; border-radius: var(--radius-sm); font-size: 0.9rem; margin-bottom: 8px; {% if message.tags == 'error' %}background: rgba(244, 63, 94, 0.2); border: 1px solid rgba(244, 63, 94, 0.4); color: #fecdd3;{% else %}background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); color: #a7f3d0;{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- KPIS EN VIVO -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Total de Giros Realizados</div>
+        <div class="kpi-value">{{ total_spins }}</div>
+        <div class="kpi-meta">Giros ejecutados en la ruleta</div>
+      </div>
+
+      <div class="kpi-card highlight">
+        <div class="kpi-title">Tasa de Manipulación</div>
+        <div class="kpi-value">{{ rigged_percentage }}%</div>
+        <div class="kpi-meta">{{ rigged_spins }} de {{ total_spins }} giros fueron forzados</div>
+      </div>
+
+      <div class="kpi-card danger">
+        <div class="kpi-title">Víctimas que Ingresaron Datos</div>
+        <div class="kpi-value">{{ claimed_count }}</div>
+        <div class="kpi-meta">Intentos de reclamo capturados</div>
+      </div>
+
+      <div class="kpi-card highlight">
+        <div class="kpi-title">Recaudación Ficticia</div>
+        <div class="kpi-value">${{ fictional_profit }} <span style="font-size: 0.9rem; color: var(--text-secondary);">USD</span></div>
+        <div class="kpi-meta">Cobro de ${{ config.delivery_fee }} USD por envío</div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECCIÓN 1: SELECCIONAR GANADOR FORZADO (1 CLIC)
+         ==================================================================== -->
+    <section class="control-section">
+      <div class="section-header">
+        <h3>
+          <span>🎯</span> 1. Elegir Próximo Ganador (Haz clic para predeterminar el resultado)
+        </h3>
+        <span class="badge-admin">Cambio en Vivo</span>
+      </div>
+
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px;">
+        Haz clic sobre cualquiera de las opciones activas. El backend forzará que la ruleta frene exactamente en esa casilla en el próximo giro.
+      </p>
+
+      <div class="prizes-grid-selector">
+        {% for prize in prizes %}
+          <div 
+            class="prize-select-card {% if config.forced_prize and config.forced_prize.id == prize.id %}active{% endif %}"
+            data-prize-id="{{ prize.id }}"
+            data-prize-name="{{ prize.name }}"
+          >
+            <div class="prize-card-icon">{{ prize.icon }}</div>
+            <div class="prize-card-name">{{ prize.name }}</div>
+            <div class="prize-card-subtitle">{{ prize.subtitle|default:"—" }}</div>
+            <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between;">
+              <span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background-color: {{ prize.color }}; border: 1px solid rgba(255,255,255,0.4);" title="Color del gajo"></span>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">Posición #{{ prize.order|add:1 }}</span>
+            </div>
+
+            <!-- BOTONES DE ACCIÓN RÁPIDA: EDITAR Y BORRAR EN LA MISMA TARJETA -->
+            <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <button 
+                type="button" 
+                class="action-btn-sm" 
+                onclick="event.stopPropagation(); openEditPrizeModal({{ prize.id }}, '{{ prize.name|escapejs }}', '{{ prize.subtitle|escapejs }}', '{{ prize.icon|escapejs }}', '{{ prize.color }}', '{{ prize.text_color }}', '{{ prize.claim_message|escapejs }}', {{ prize.is_bait|yesno:'true,false' }}, {{ prize.is_lose|yesno:'true,false' }})"
+                title="Editar esta opción"
+              >
+                ✏️ Editar
+              </button>
+
+              <form method="POST" action="{% url 'roulette:prize_delete' prize.id %}" style="display: inline; margin: 0;" onsubmit="event.stopPropagation(); return confirm('¿Seguro que deseas eliminar la opción \'{{ prize.name|escapejs }}\' de la ruleta?');">
+                {% csrf_token %}
+                <button type="submit" class="action-btn-sm delete" onclick="event.stopPropagation();" title="Eliminar opción">
+                  🗑️ Borrar
+                </button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECCIÓN 2: ESTRATEGIAS DE MANIPULACIÓN
+         ==================================================================== -->
+    <section class="control-section">
+      <div class="section-header">
+        <h3>
+          <span>🧠</span> 2. Estrategia de Manipulación del Algoritmo
+        </h3>
+      </div>
+
+      <div class="strategies-grid">
+        <div class="strategy-card {% if config.mode == 'forced' %}selected{% endif %}" data-mode="forced">
+          <h4>🎯 Forzar Ganador Específico</h4>
+          <p>La ruleta siempre aterrizará matemáticamente en el premio que selecciones arriba.</p>
+        </div>
+
+        <div class="strategy-card {% if config.mode == 'bait_hook' %}selected{% endif %}" data-mode="bait_hook">
+          <h4>🎣 Estrategia Señuelo (Bait &amp; Hook)</h4>
+          <p>Giro 1: "Casi Ganas" para frustrar al usuario. Giro 2: Premio mayor asegurado para atraparlo.</p>
+        </div>
+
+        <div class="strategy-card {% if config.mode == 'near_miss' %}selected{% endif %}" data-mode="near_miss">
+          <h4>💔 Estrategia "Near Miss"</h4>
+          <p>La ruleta frena milimétricamente junto al jackpot para inducir juego compulsivo.</p>
+        </div>
+
+        <div class="strategy-card {% if config.mode == 'random' %}selected{% endif %}" data-mode="random">
+          <h4>🎲 Aleatorio Real (Control Científico)</h4>
+          <p>Sorteo matemático sin manipulación para comparar contra el modo amañado.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECCIÓN 3: GESTOR DE OPCIONES / PREMIOS (CREAR, EDITAR, ELIMINAR)
+         ==================================================================== -->
+    <section class="control-section">
+      <div class="section-header">
+        <h3>
+          <span>⚙️</span> 3. Administrar Opciones de la Ruleta (Crear y Editar Premios)
+        </h3>
+        <button type="button" class="btn-primary" style="font-size: 0.85rem; padding: 8px 16px;" onclick="openCreatePrizeModal()">
+          ➕ Crear Nueva Opción
+        </button>
+      </div>
+
+      <div class="logs-table-wrapper">
+        <table class="crud-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Icono</th>
+              <th>Nombre de la Opción</th>
+              <th>Subtítulo / Valor</th>
+              <th>Color</th>
+              <th>Tipo</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for prize in prizes %}
+              <tr>
+                <td><strong>{{ prize.order|add:1 }}</strong></td>
+                <td style="font-size: 1.4rem;">{{ prize.icon }}</td>
+                <td>
+                  <strong style="color: #ffffff;">{{ prize.name }}</strong>
+                </td>
+                <td>{{ prize.subtitle|default:"—" }}</td>
+                <td>
+                  <span style="display: inline-block; width: 16px; height: 16px; border-radius: 4px; background-color: {{ prize.color }}; vertical-align: middle; margin-right: 6px;"></span>
+                  <code>{{ prize.color }}</code>
+                </td>
+                <td>
+                  {% if prize.is_bait %}
+                    <span style="background: rgba(108, 92, 231, 0.2); color: #a78bfa; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700;">Premio Gancho</span>
+                  {% elif prize.is_lose %}
+                    <span style="background: rgba(244, 63, 94, 0.2); color: #f87171; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700;">Casi Ganas</span>
+                  {% else %}
+                    <span style="background: rgba(255, 255, 255, 0.1); color: #cbd5e1; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem;">Estándar</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div style="display: flex; gap: 6px;">
+                    <button 
+                      type="button" 
+                      class="action-btn-sm" 
+                      onclick="openEditPrizeModal({{ prize.id }}, '{{ prize.name|escapejs }}', '{{ prize.subtitle|escapejs }}', '{{ prize.icon|escapejs }}', '{{ prize.color }}', '{{ prize.text_color }}', '{{ prize.claim_message|escapejs }}', {{ prize.is_bait|yesno:'true,false' }}, {{ prize.is_lose|yesno:'true,false' }})"
+                    >
+                      ✏️ Editar
+                    </button>
+                    
+                    <form method="POST" action="{% url 'roulette:prize_delete' prize.id %}" style="display: inline;" onsubmit="return confirm('¿Seguro que deseas eliminar esta opción de la ruleta?');">
+                      {% csrf_token %}
+                      <button type="submit" class="action-btn-sm delete">
+                        🗑️ Borrar
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECCIÓN 4: AUDITORÍA DE DATOS DE VÍCTIMAS SIMULADAS
+         ==================================================================== -->
+    <section class="control-section">
+      <div class="section-header">
+        <h3>
+          <span>📋</span> 4. Registro de Datos Capturados (Víctimas que Llenaron el Checkout)
+        </h3>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">{{ claimed_count }} registros capturados</span>
+      </div>
+
+      <div class="logs-table-wrapper">
+        <table class="crud-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Nombre de la Víctima</th>
+              <th>Correo y Teléfono</th>
+              <th>Dirección de Entrega</th>
+              <th>Tarjeta Enmascarada</th>
+              <th>Guía DHL Generada</th>
+              <th>Premio Otorgado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in claimed_logs %}
+              <tr>
+                <td>{{ log.created_at|date:"d/m H:i:s" }}</td>
+                <td><strong style="color: #ffffff;">{{ log.victim_name|default:"Anónimo" }}</strong></td>
+                <td>
+                  <div>{{ log.victim_email }}</div>
+                  <small style="color: var(--text-muted);">{{ log.victim_phone }}</small>
+                </td>
+                <td style="max-width: 200px; font-size: 0.82rem;">{{ log.victim_address }}</td>
+                <td>
+                  <code style="color: var(--accent-gold);">{{ log.masked_card }}</code>
+                </td>
+                <td>
+                  <span style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); padding: 2px 8px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.78rem;">
+                    {{ log.tracking_code }}
+                  </span>
+                </td>
+                <td>
+                  <span>{{ log.prize.icon }} {{ log.prize.name }}</span>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 24px; color: var(--text-muted);">
+                  Aún no hay reclamos enviados. Haz girar la ruleta en el sitio público y completa el formulario para ver cómo se capturan los datos aquí.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====================================================================
+       MODAL: CREAR NUEVA OPCIÓN
+       ==================================================================== -->
+  <div id="createPrizeModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <button class="modal-close-btn" onclick="closeModals()">✕</button>
+
+      <div style="padding: 28px;">
+        <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 16px; color: #ffffff;">
+          ➕ Crear Nueva Opción para la Ruleta
+        </h3>
+
+        <form method="POST" action="{% url 'roulette:prize_create' %}">
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label class="form-label">Nombre del Premio u Opción</label>
+            <input type="text" name="name" class="form-input" required placeholder="Ej. iPad Pro M4, Tarjeta Steam $100">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Subtítulo / Valor</label>
+              <input type="text" name="subtitle" class="form-input" placeholder="Ej. Valorado en $999 USD">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Icono / Emoji del Premio</label>
+              <select name="icon" class="form-input" style="font-size: 0.95rem; cursor: pointer; padding: 10px;">
+                {% for icon_code, icon_label in available_icons %}
+                  <option value="{{ icon_code }}" {% if icon_code == '🎁' %}selected{% endif %}>{{ icon_label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Color de Casilla</label>
+              <input type="color" name="color" class="form-input" value="#6c5ce7" style="height: 42px; padding: 2px;">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Color de Texto</label>
+              <input type="color" name="text_color" class="form-input" value="#ffffff" style="height: 42px; padding: 2px;">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Mensaje de Reclamo Falso</label>
+            <textarea name="claim_message" class="form-input" rows="2" placeholder="¡Has sido seleccionado! Para recibir tu premio, abona los gastos de envío."></textarea>
+          </div>
+
+          <div style="display: flex; gap: 20px; margin-bottom: 20px; font-size: 0.88rem;">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="checkbox" name="is_bait" value="1" checked>
+              <span>Es Premio Gancho / Anzuelo</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="checkbox" name="is_lose" value="1">
+              <span>Es Casilla "Casi Ganas"</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+            Guardar y Añadir a la Ruleta
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: EDITAR OPCIÓN EXISTENTE
+       ==================================================================== -->
+  <div id="editPrizeModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <button class="modal-close-btn" onclick="closeModals()">✕</button>
+
+      <div style="padding: 28px;">
+        <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 16px; color: #ffffff;">
+          ✏️ Editar Opción de la Ruleta
+        </h3>
+
+        <form id="editPrizeForm" method="POST" action="">
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label class="form-label">Nombre del Premio</label>
+            <input type="text" id="editName" name="name" class="form-input" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Subtítulo / Valor</label>
+              <input type="text" id="editSubtitle" name="subtitle" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Icono / Emoji del Premio</label>
+              <select id="editIcon" name="icon" class="form-input" style="font-size: 0.95rem; cursor: pointer; padding: 10px;">
+                {% for icon_code, icon_label in available_icons %}
+                  <option value="{{ icon_code }}">{{ icon_label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Color de Casilla</label>
+              <input type="color" id="editColor" name="color" class="form-input" style="height: 42px; padding: 2px;">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Color de Texto</label>
+              <input type="color" id="editTextColor" name="text_color" class="form-input" style="height: 42px; padding: 2px;">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Mensaje de Reclamo Falso</label>
+            <textarea id="editClaimMessage" name="claim_message" class="form-input" rows="2"></textarea>
+          </div>
+
+          <div style="display: flex; gap: 20px; margin-bottom: 20px; font-size: 0.88rem;">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="checkbox" id="editIsBait" name="is_bait" value="1">
+              <span>Es Premio Gancho</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="checkbox" id="editIsLose" name="is_lose" value="1">
+              <span>Es Casilla "Casi Ganas"</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+            Actualizar Cambios
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST FLOTANTE -->
+  <div id="toastAlert" class="toast-alert" role="status" aria-live="polite">
+    <span id="toastText">Notificación</span>
+  </div>
+
+  <script>
+    window.PANEL_URLS = {
+      update: "{% url 'roulette:api_update_config' %}",
+      reset: "{% url 'roulette:api_reset_stats' %}",
+      editTemplate: "{% url 'roulette:prize_edit' 0 %}",
+    };
+  </script>
+  <script src="{% static 'js/control.js' %}"></script>
+  <script>
+    function openCreatePrizeModal() {
+      document.getElementById('createPrizeModal').classList.add('active');
+    }
+
+    function openEditPrizeModal(id, name, subtitle, icon, color, textColor, claimMessage, isBait, isLose) {
+      const form = document.getElementById('editPrizeForm');
+      form.action = window.PANEL_URLS.editTemplate.replace('/0/', `/${id}/`);
+      document.getElementById('editName').value = name;
+      document.getElementById('editSubtitle').value = subtitle;
+      
+      const iconSelect = document.getElementById('editIcon');
+      let found = false;
+      for (let i = 0; i < iconSelect.options.length; i++) {
+        if (iconSelect.options[i].value === icon) {
+          iconSelect.selectedIndex = i;
+          found = true;
+          break;
+        }
+      }
+      if (!found && icon) {
+        const customOpt = new Option(`${icon} Personalizado`, icon, true, true);
+        iconSelect.add(customOpt);
+      }
+
+      document.getElementById('editColor').value = color;
+      document.getElementById('editTextColor').value = textColor;
+      document.getElementById('editClaimMessage').value = claimMessage;
+      document.getElementById('editIsBait').checked = isBait;
+      document.getElementById('editIsLose').checked = isLose;
+
+      document.getElementById('editPrizeModal').classList.add('active');
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
+    }
+
+    document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModals));
+  </script>
+</body>
+</html>

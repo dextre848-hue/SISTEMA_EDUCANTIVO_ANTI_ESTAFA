@@ -1,0 +1,196 @@
+{% extends 'roulette/base.html' %}
+{% load static %}
+
+{% block title %}Panel de Control del Expositor | Manipulación de Ruleta en Django{% endblock %}
+
+{% block content %}
+<div class="control-dashboard-header">
+  <div class="dashboard-title">
+    <h2>🛠️ Panel de Control del Expositor</h2>
+    <p>Controla en tiempo real los resultados del sorteo, cambia el ganador predeterminado y audita los registros de las víctimas simuladas.</p>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <a href="{% url 'roulette:index' %}" class="btn-primary">
+      <span>🎰</span> Probar Ruleta en Vivo
+    </a>
+    <button type="button" class="btn-secondary" id="btnResetStats" style="color: var(--accent-rose); border-color: rgba(244, 63, 94, 0.4);">
+      <span>🗑️</span> Reiniciar Estadísticas
+    </button>
+  </div>
+</div>
+
+<!-- GRILLA DE KPIS EN VIVO -->
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-title">Total de Giros Ejecutados</div>
+    <div class="kpi-value">{{ total_spins }}</div>
+    <div class="kpi-meta">Registrados en la base de datos</div>
+  </div>
+
+  <div class="kpi-card highlight">
+    <div class="kpi-title">Porcentaje de Manipulación</div>
+    <div class="kpi-value">{{ rigged_percentage }}%</div>
+    <div class="kpi-meta">{{ rigged_spins }} de {{ total_spins }} giros fueron amañados</div>
+  </div>
+
+  <div class="kpi-card danger">
+    <div class="kpi-title">Víctimas que Intentaron Pagar</div>
+    <div class="kpi-value">{{ claimed_count }}</div>
+    <div class="kpi-meta">Ingresaron datos y tarjeta simulada</div>
+  </div>
+
+  <div class="kpi-card highlight">
+    <div class="kpi-title">Fraude Ficticio Acumulado</div>
+    <div class="kpi-value">${{ fictional_scam_profit }} <span style="font-size: 1rem; color: var(--text-secondary);">USD</span></div>
+    <div class="kpi-meta">Basado en la tasa de ${{ config.delivery_fee }} USD por envío</div>
+  </div>
+</section>
+
+<!-- SECCIÓN 1: SELECCIÓN DIRECTA DEL GANADOR EN 1 CLIC -->
+<section class="control-section">
+  <div class="section-header">
+    <h3>
+      <span>🎯</span> 1. Elegir Ganador Forzado (Haz clic en cualquier premio para predeterminarlo)
+    </h3>
+    <span class="academic-badge">Tiempo Real (Sin recargar página)</span>
+  </div>
+
+  <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px;">
+    Al seleccionar una tarjeta, el backend de Django configurará este premio exacto como el próximo resultado del giro del usuario.
+  </p>
+
+  <div class="prizes-grid-selector">
+    {% for prize in prizes %}
+      <div 
+        class="prize-select-card {% if config.forced_prize and config.forced_prize.id == prize.id %}active{% endif %}"
+        data-prize-id="{{ prize.id }}"
+        data-prize-name="{{ prize.name }}"
+      >
+        <div class="prize-card-icon">{{ prize.icon }}</div>
+        <div class="prize-card-name">{{ prize.name }}</div>
+        <div class="prize-card-subtitle">{{ prize.subtitle }}</div>
+        <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between;">
+          <span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background-color: {{ prize.color }}; border: 1px solid rgba(255,255,255,0.4);" title="Color del gajo"></span>
+          <span style="font-size: 0.72rem; color: var(--text-muted);">Casilla #{{ prize.order|add:1 }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- SECCIÓN 2: ESTRATEGIAS DE MANIPULACIÓN PSICOLÓGICA -->
+<section class="control-section">
+  <div class="section-header">
+    <h3>
+      <span>🧠</span> 2. Estrategia de Manipulación del Algoritmo
+    </h3>
+  </div>
+
+  <div class="strategies-grid">
+    <div class="strategy-card {% if config.mode == 'forced' %}selected{% endif %}" data-mode="forced">
+      <h4>🎯 Forzar Ganador Específico</h4>
+      <p>La ruleta siempre aterrizará matemáticamente en el premio que selecciones en la grilla superior.</p>
+    </div>
+
+    <div class="strategy-card {% if config.mode == 'bait_hook' %}selected{% endif %}" data-mode="bait_hook">
+      <h4>🎣 Estrategia Señuelo (Bait &amp; Hook)</h4>
+      <p>El 1er giro resulta en "Casi Ganas" para crear frustración; el 2do giro siempre entrega el iPhone falso para enganchar a la víctima.</p>
+    </div>
+
+    <div class="strategy-card {% if config.mode == 'near_miss' %}selected{% endif %}" data-mode="near_miss">
+      <h4>💔 Estrategia "Near Miss"</h4>
+      <p>La ruleta se detiene milimétricamente junto al jackpot. Esto estimula la dopamina cerebral e induce a seguir jugando de forma compulsiva.</p>
+    </div>
+
+    <div class="strategy-card {% if config.mode == 'random' %}selected{% endif %}" data-mode="random">
+      <h4>🎲 Aleatorio Real (Control Científico)</h4>
+      <p>Sin manipulación algorítmica. Generador aleatorio puro para que el docente pueda comparar un sorteo justo frente a uno amañado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 3: REGISTRO DE AUDITORÍA EN VIVO (LOGS DE GIROS) -->
+<section class="control-section">
+  <div class="section-header">
+    <h3>
+      <span>📋</span> 3. Registro de Auditoría de Giros Recientes
+    </h3>
+    <a href="{% url 'roulette:control_panel' %}" class="btn-secondary" style="font-size: 0.8rem; padding: 6px 12px;">
+      🔄 Refrescar Tabla
+    </a>
+  </div>
+
+  <div class="logs-table-wrapper">
+    <table class="logs-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Fecha y Hora</th>
+          <th>Premio Asignado</th>
+          <th>Estrategia Aplicada</th>
+          <th>¿Fue Trucado?</th>
+          <th>¿Intentó Pagar Envío?</th>
+          <th>IP Cliente</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for spin in recent_spins %}
+          <tr>
+            <td>#{{ spin.id }}</td>
+            <td>{{ spin.created_at|date:"d/m/Y H:i:s" }}</td>
+            <td>
+              <strong style="color: #ffffff;">{{ spin.prize.icon }} {{ spin.prize.name }}</strong>
+            </td>
+            <td>
+              <code style="color: var(--accent-cyan);">{{ spin.mode_used }}</code>
+            </td>
+            <td>
+              {% if spin.was_rigged %}
+                <span class="status-tag rigged">⚠️ Manipulado</span>
+              {% else %}
+                <span class="status-tag fair">✓ Aleatorio</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if spin.claimed_attempt %}
+                <span class="status-tag claimed">🚨 Sí (Víctima)</span>
+              {% else %}
+                <span style="color: var(--text-muted);">No</span>
+              {% endif %}
+            </td>
+            <td><code>{{ spin.ip_address }}</code></td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 24px; color: var(--text-muted);">
+              Aún no hay giros registrados en esta sesión. ¡Haz girar la ruleta para ver los registros aquí!
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- GUÍA RÁPIDA DE EXPOSICIÓN UNIVERSITARIA -->
+<section class="control-section" style="border-left: 4px solid var(--accent-gold);">
+  <div class="section-header">
+    <h3>
+      <span>🎓</span> Guía Rápida para tu Defensa Universitaria
+    </h3>
+  </div>
+
+  <div style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.6;">
+    <p><strong>Puntos clave que debes explicar al profesor y a tus compañeros:</strong></p>
+    <ul style="margin-left: 20px; margin-top: 10px;">
+      <li style="margin-bottom: 8px;"><strong>1. La Asimetría de Información:</strong> El usuario en su navegador solo ve una ruleta girar con gráficos atractivos, pero el cliente web <em>no decide</em> dónde frena; la decisión proviene de un cálculo determinista en el servidor Django (Back-End).</li>
+      <li style="margin-bottom: 8px;"><strong>2. El Modelo Económico del Fraude:</strong> Cobrar una tarifa baja ($4.99 USD) evita las sospechas de la víctima y se clasifica criminológicamente como <em>Advance-Fee Fraud</em> (Fraude de Anticipo).</li>
+      <li style="margin-bottom: 8px;"><strong>3. Daño Colateral:</strong> La víctima no solo pierde los $4.99; al ingresar el número de tarjeta y CVV, la banda cibercriminal clona la tarjeta para consumos ilícitos posteriores.</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/control.js' %}"></script>
+{% endblock %}
